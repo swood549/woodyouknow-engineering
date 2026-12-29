@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Article text and test files must not influence the generated CSS. */
+@source not "../../content";
+@source not "../../tests";
+
 /*
  * Design tokens. Each one generates Tailwind utilities, e.g. bg-ivory, text-display.
  *

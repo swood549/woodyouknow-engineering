@@ -4,7 +4,7 @@ A personal engineering leadership publication by Scott Wood, covering engineerin
 
 ## Stack
 
-Next.js (App Router), React, TypeScript, and Tailwind CSS v4.
+Next.js (App Router), React, TypeScript, Tailwind CSS v4, and MDX.
 
 ## Getting started
 
@@ -20,6 +20,7 @@ Open <http://localhost:3000>.
 ## Checks
 
 ```bash
+npm test
 npm run lint
 npx tsc --noEmit
 npm run build
@@ -27,6 +28,66 @@ npm audit
 ```
 
 On a fresh clone, run the build before the type-check. The build generates the route types that `tsc` needs.
+
+## Writing articles
+
+Articles are MDX files in `content/articles/`. Git is the only content store.
+
+1. **Create** `content/articles/my-article.mdx`, starting with this metadata block:
+
+   ```mdx
+   ---
+   title: "Article title"
+   slug: my-article
+   description: One or two sentences for listings and search results.
+   category: leadership
+   author: Scott Wood
+   publicationDate: null
+   status: draft
+   ---
+
+   The article starts here. Use ## for the first level of headings.
+   ```
+
+2. **Preview** it with `npm run dev` at <http://localhost:3000/articles>. Drafts appear only here, marked "Draft".
+3. **Revise** and reload. Mistakes in the metadata or MDX show an error naming the file and the fix.
+4. **Publish** by setting `status: published` and a `publicationDate`. Run `npm run build` to check it.
+5. **Release** it by committing and merging to `main`. Vercel builds and deploys the site.
+
+> [!WARNING]
+> **Drafts are not confidential.** They are left out of the website, but this GitHub repository is public, so anyone can read a draft as soon as it is pushed, and it stays in the Git history. Images in `public/` are also reachable on the live site by direct link, even if only a draft uses them. Keep anything sensitive out of the repository.
+
+### Metadata
+
+| Field | Required | Notes |
+|---|---|---|
+| `title`, `description`, `author` | Yes | Put values containing a colon in quotes |
+| `slug` | Yes | The address: `/articles/<slug>`. Lowercase letters, numbers and hyphens. Must be unique; `category` is reserved. |
+| `category` | Yes | `leadership`, `excellence`, `reliability`, `ai` or `product` (IDs from `src/lib/topics.ts`) |
+| `status` | Yes | `draft` or `published` |
+| `publicationDate` | When published | `YYYY-MM-DD`, not in the future. Scheduling is not supported. |
+| `updatedDate` | No | `YYYY-MM-DD` |
+| `featured` | No | `true` or `false`. Stored for later use; nothing displays it yet. |
+| `tags` | No | A list, such as `[hiring, culture]`. Stored for later use. |
+| `image`, `imageAlt` | No | Set both or neither |
+
+Reading time is calculated automatically. Invalid metadata in any file, including a draft, stops the build.
+
+### Content
+
+- Standard Markdown plus tables. The title is the page's main heading, so start at `##`.
+- Put PNG, JPEG or WebP images in `public/images/articles/`. Alternative text is required, and the optional title becomes a caption: `![Description](/images/articles/name.webp "Caption")`
+- MDX treats `<` and `{` as code. Write `\<` or `\{` for the plain characters.
+
+**MDX is executable code** that runs during the build. Review contributed articles as you would review code, and never compile MDX from outside this repository.
+
+### Test articles
+
+`tests/fixtures/` holds clearly labelled placeholder articles. Builds never read them. To see them locally, set `ARTICLE_FIXTURES=1` before starting the development server. In PowerShell:
+
+```powershell
+$env:ARTICLE_FIXTURES = "1"; npm run dev
+```
 
 ## Design system
 
