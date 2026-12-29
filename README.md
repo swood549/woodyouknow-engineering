@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Wood You Know Engineering
 
-## Getting Started
+A personal engineering leadership publication by Scott Wood, covering engineering leadership, engineering excellence, reliability, AI, product strategy, and lessons learned.
 
-First, run the development server:
+## Stack
+
+Next.js (App Router), React, TypeScript, and Tailwind CSS v4.
+
+## Getting started
+
+Requires Node.js 24 (see `.nvmrc`).
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+npm audit
+```
 
-## Learn More
+On a fresh clone, run the build before the type-check. The build generates the route types that `tsc` needs.
 
-To learn more about Next.js, take a look at the following resources:
+## Design system
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Design tokens and base styles live in `src/app/globals.css`. Fonts are loaded in `src/app/layout.tsx`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Color | Hex | Use |
+|---|---|---|
+| Ivory `ivory` | `#F8F7F3` | Page background |
+| Charcoal `charcoal` | `#202722` | Body text |
+| Forest `forest` | `#294B3D` | Links, buttons, focus rings, accents |
+| Sage `sage` | `#89998A` | Decoration only on ivory |
+| Bronze `bronze` | `#B28A58` | Decoration only on ivory |
 
-## Deploy on Vercel
+- **Type:** Playfair Display for headlines (`font-serif`), Inter for everything else (`font-sans`).
+- **Sizes:** `text-display`, `text-headline`, `text-title`, `text-lede`, `text-eyebrow`. `h1` to `h3` are styled by default.
+- **Layout:** `page-container` for page width and gutters, `py-section` for vertical spacing.
+- **Buttons:** use `bg-forest text-ivory`.
+- **Theme:** light only.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Contributing
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Project standards and the development workflow are in `CLAUDE.md`.
