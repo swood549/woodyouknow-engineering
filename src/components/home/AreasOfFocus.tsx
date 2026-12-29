@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { Container } from "@/components/layout/Container";
-import { topics, type Topic } from "@/lib/topics";
+import { topicHref, topics, type Topic } from "@/lib/topics";
 
 export function AreasOfFocus() {
   return (
@@ -30,7 +31,6 @@ export function AreasOfFocus() {
   );
 }
 
-/** When category pages exist, link the title here using `topic.slug`. */
 function TopicRow({ topic }: { topic: Topic }) {
   return (
     <li className="grid grid-cols-[2rem_1fr] items-baseline gap-y-1.5 border-t border-sage/40 py-5 md:grid-cols-[2.5rem_1fr_1fr] md:gap-x-6 md:py-7 lg:grid-cols-[4rem_2fr_3fr]">
@@ -40,7 +40,11 @@ function TopicRow({ topic }: { topic: Topic }) {
       >
         {String(topic.order).padStart(2, "0")}
       </span>
-      <h3 className="text-forest max-sm:text-xl">{topic.title}</h3>
+      <h3 className="text-forest max-sm:text-xl">
+        <Link href={topicHref(topic)} className="no-underline hover:underline">
+          {topic.title}
+        </Link>
+      </h3>
       <p className="max-md:col-start-2">{topic.description}</p>
     </li>
   );

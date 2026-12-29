@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/PlaceholderPage";
+import { ArticleIndex } from "@/components/articles/ArticleIndex";
+import { listingRobots } from "@/lib/articles";
 
-export const metadata: Metadata = {
-  title: "Articles",
-  // Remove once this page has published content.
-  robots: { index: false },
-};
+const introduction =
+  "Perspectives on building software, teams and engineering organizations.";
+
+export function generateMetadata(): Metadata {
+  return {
+    title: "Articles",
+    description: introduction,
+    robots: listingRobots(),
+  };
+}
 
 export default function ArticlesPage() {
-  return <PlaceholderPage title="Articles" message="Articles are forthcoming." />;
+  return <ArticleIndex heading="Articles." introduction={introduction} />;
 }

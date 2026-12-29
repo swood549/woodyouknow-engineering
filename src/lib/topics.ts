@@ -58,3 +58,16 @@ export type TopicSlug = Topic["slug"];
 export const topics: readonly Topic[] = [...definitions].sort(
   (a, b) => a.order - b.order,
 );
+
+export function getTopic(id: TopicId): Topic {
+  return topics.find((topic) => topic.id === id)!;
+}
+
+export function getTopicBySlug(slug: string): Topic | undefined {
+  return topics.find((topic) => topic.slug === slug);
+}
+
+/** Path of a topic's article listing. */
+export function topicHref(topic: Topic) {
+  return `/articles/category/${topic.slug}` as const;
+}
