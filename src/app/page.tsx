@@ -1,6 +1,8 @@
+import { Container } from "@/components/layout/Container";
+
 export default function Home() {
   return (
-    <main className="page-container py-section">
+    <Container className="py-section">
       <p className="text-eyebrow font-semibold uppercase text-forest">
         Wood You Know Engineering
       </p>
@@ -15,6 +17,6 @@ export default function Home() {
       </p>
 
       <p className="mt-12 text-sm font-medium">By Scott Wood</p>
-    </main>
+    </Container>
   );
 }
