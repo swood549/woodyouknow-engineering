@@ -1,26 +1,101 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Design tokens. Each one generates Tailwind utilities, e.g. bg-ivory, text-display.
+ *
+ * Contrast on ivory (WCAG AA needs 4.5:1 for text, 3:1 for large text and UI):
+ *   charcoal 14.25   forest 9.04   bronze 2.94   sage 2.80
+ * Sage and bronze are decorative only on ivory. Never use them there for text,
+ * focus rings or meaningful icons.
+ */
+@theme {
+  --color-ivory: #f8f7f3;
+  --color-charcoal: #202722;
+  --color-forest: #294b3d;
+  --color-sage: #89998a;
+  --color-bronze: #b28a58;
+
+  /* Fluid sizes include rem so text still responds to browser zoom. */
+  --text-display: clamp(2.75rem, 1.75rem + 4.5vw, 5.5rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.02em;
+
+  --text-headline: clamp(2rem, 1.6rem + 1.75vw, 3rem);
+  --text-headline--line-height: 1.15;
+  --text-headline--letter-spacing: -0.01em;
+
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.3;
+
+  --text-lede: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+  --text-lede--line-height: 1.6;
+
+  --text-eyebrow: 0.8125rem;
+  --text-eyebrow--line-height: 1.5;
+  --text-eyebrow--letter-spacing: 0.14em;
+
+  /* Vertical rhythm between page sections, e.g. py-section. */
+  --spacing-section: clamp(4rem, 2.5rem + 6vw, 8rem);
 }
 
+/* Inline, because next/font defines these variables on <html>. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-playfair), Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
+    line-height: 1.65;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-serif font-semibold;
+    text-wrap: balance;
+  }
+
+  h1 {
+    @apply text-display;
+  }
+
+  h2 {
+    @apply text-headline;
+  }
+
+  h3 {
+    @apply text-title;
+  }
+
+  a {
+    color: var(--color-forest);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* On dark surfaces, override with outline-ivory. */
+  :focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 3px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Centered page width with responsive gutters. */
+@utility page-container {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 4rem);
 }

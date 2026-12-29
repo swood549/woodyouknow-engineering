@@ -1,26 +1,20 @@
-import Image from "next/image";
-
 export default function Home() {
   return (
-    <main className="min-h-screen bg-white px-8 py-20 text-slate-900">
-      <div className="mx-auto max-w-5xl">
-        <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-slate-500">
-          Wood You Know Engineering
-        </p>
+    <main className="page-container py-section">
+      <p className="text-eyebrow font-semibold uppercase text-forest">
+        Wood You Know Engineering
+      </p>
 
-        <h1 className="text-5xl font-bold tracking-tight sm:text-7xl">
-          Beyond the Code.
-        </h1>
+      <h1 className="mt-6">Beyond the Code.</h1>
 
-        <p className="mt-8 max-w-2xl text-xl leading-8 text-slate-600">
-          Lessons from building software, products, teams,
-          and reliable engineering organizations.
-        </p>
+      <div aria-hidden="true" className="mt-8 h-0.5 w-16 bg-bronze" />
 
-        <p className="mt-12 text-sm text-slate-500">
-          By Scott Wood
-        </p>
-      </div>
+      <p className="mt-8 max-w-2xl text-lede">
+        Lessons from building software, products, teams, and reliable
+        engineering organizations.
+      </p>
+
+      <p className="mt-12 text-sm font-medium">By Scott Wood</p>
     </main>
   );
 }
