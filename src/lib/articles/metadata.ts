@@ -1,6 +1,6 @@
 import { parseDocument } from "yaml";
 import { topics } from "@/lib/topics";
-import type { ArticleMetadata } from "./types";
+import type { ArticleMetadata, FeaturedPosition } from "./types";
 
 /** Slugs that would collide with other routes under /articles. */
 const RESERVED_SLUGS = ["category"];
@@ -66,6 +66,10 @@ function isCalendarDate(value: unknown): value is string {
   }
   const date = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
+function isFeaturedPosition(value: unknown): value is FeaturedPosition {
+  return value === 1 || value === 2 || value === 3;
 }
 
 function isWebAddress(value: unknown): value is string {
@@ -167,9 +171,15 @@ export function validateMetadata(
     );
   }
 
-  const featured = fields.featured ?? false;
-  if (typeof featured !== "boolean") {
-    errors.push(`featured: must be true or false, but is ${show(featured)}.`);
+  let featured: FeaturedPosition | null = null;
+  if (!isMissing("featured")) {
+    if (isFeaturedPosition(fields.featured)) {
+      featured = fields.featured;
+    } else {
+      errors.push(
+        `featured: ${show(fields.featured)} is not a homepage position. Use 1 for the lead article, or 2 or 3. Remove it if the article is not featured.`,
+      );
+    }
   }
 
   const tags = fields.tags ?? [];
@@ -216,7 +226,7 @@ export function validateMetadata(
     category: topic.id,
     author,
     updatedDate,
-    featured: featured === true,
+    featured,
     tags: tags as string[],
     image,
     originalUrl,

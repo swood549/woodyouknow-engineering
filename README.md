@@ -69,7 +69,7 @@ Articles are MDX files in `content/articles/`. Git is the only content store.
 | `status` | Yes | `draft` or `published` |
 | `publicationDate` | When published | `YYYY-MM-DD`, not in the future. Scheduling is not supported. |
 | `updatedDate` | No | `YYYY-MM-DD` |
-| `featured` | No | `true` or `false`. Stored for later use; nothing displays it yet. |
+| `featured` | No | Homepage position: `1`, `2` or `3`. See Featured articles. |
 | `tags` | No | A list, such as `[hiring, culture]`. Stored for later use. |
 | `image`, `imageAlt` | No | Set both or neither |
 | `originalUrl` | Historical only | Where the article first appeared, starting with `https://` |
@@ -83,6 +83,13 @@ Reading time is calculated automatically. Invalid metadata in any file, includin
 - MDX treats `<` and `{` as code. Write `\<` or `\{` for the plain characters.
 
 **MDX is executable code** that runs during the build. Review contributed articles as you would review code, and never compile MDX from outside this repository.
+
+### Featured articles
+
+The homepage shows up to three articles in Featured Perspectives. Give each one a position with `featured`: `1` is the large lead article, and `2` and `3` sit beside it. To change the selection, edit that field in the articles concerned.
+
+- Two articles cannot share a position, even if one is a draft. The build stops and names both files.
+- Drafts are never shown there, even in development. If a position is empty, the next article moves up. With no featured articles, the section is hidden.
 
 ### Historical articles
 

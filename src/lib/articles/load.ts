@@ -53,6 +53,16 @@ export function loadArticles(directories: readonly string[]): Article[] {
       );
     }
 
+    const rival = articles.find(
+      ({ featured }) => featured !== null && featured === metadata.featured,
+    );
+    if (rival) {
+      report(
+        file,
+        `featured: position ${metadata.featured} is already used by ${rival.file}. Give each featured article its own position.`,
+      );
+    }
+
     articles.push({
       ...metadata,
       imageSize,

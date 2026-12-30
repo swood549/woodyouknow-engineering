@@ -19,6 +19,9 @@ export function selectCategory(articles: readonly Article[], id: TopicId) {
   return articles.filter((article) => article.category === id);
 }
 
+/** Published featured articles, in homepage order. The first is the lead. */
 export function selectFeatured(articles: readonly Article[]) {
-  return articles.filter((article) => article.featured);
+  return selectPublished(articles)
+    .filter((article) => article.featured !== null)
+    .sort((a, b) => Number(a.featured) - Number(b.featured));
 }
