@@ -11,6 +11,8 @@ type SharedMetadata = {
   featured: boolean;
   tags: readonly string[];
   image: { src: string; alt: string } | null;
+  /** Where a historical article first appeared. Null for contemporary articles. */
+  originalUrl: string | null;
 };
 
 export type ArticleMetadata = SharedMetadata &

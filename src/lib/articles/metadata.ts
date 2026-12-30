@@ -18,6 +18,7 @@ const FIELDS = [
   "tags",
   "image",
   "imageAlt",
+  "originalUrl",
 ];
 
 type ParsedSource =
@@ -65,6 +66,14 @@ function isCalendarDate(value: unknown): value is string {
   }
   const date = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
+function isWebAddress(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    /^https?:\/\/\S+$/.test(value) &&
+    URL.canParse(value)
+  );
 }
 
 /**
@@ -187,6 +196,17 @@ export function validateMetadata(
     errors.push("imageAlt: set, but image is missing. Add image or remove imageAlt.");
   }
 
+  let originalUrl: string | null = null;
+  if (!isMissing("originalUrl")) {
+    if (isWebAddress(fields.originalUrl)) {
+      originalUrl = fields.originalUrl;
+    } else {
+      errors.push(
+        `originalUrl: ${show(fields.originalUrl)} is not a full web address. Start with https://, or remove it if this is not a historical article.`,
+      );
+    }
+  }
+
   if (errors.length > 0 || !topic) return { errors };
 
   const shared = {
@@ -199,6 +219,7 @@ export function validateMetadata(
     featured: featured === true,
     tags: tags as string[],
     image,
+    originalUrl,
   };
   return {
     metadata:

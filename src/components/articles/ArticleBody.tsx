@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import type { Article } from "@/lib/articles";
 import { compileArticle } from "@/lib/articles/compile";
+import { nativeSizeLimit } from "./image-size";
 import "./article-body.css";
 
 /** Renders an article's MDX. Element styles are in article-body.css. */
@@ -38,6 +39,8 @@ function ArticleImage({
   title,
   width,
   height,
+  loading,
+  fetchPriority,
 }: ComponentProps<"img">) {
   return (
     <figure>
@@ -46,7 +49,9 @@ function ArticleImage({
         alt={alt}
         width={Number(width)}
         height={Number(height)}
-        sizes="(min-width: 50rem) 45rem, 92vw"
+        loading={loading}
+        fetchPriority={fetchPriority}
+        {...nativeSizeLimit(Number(width))}
       />
       {title && <figcaption>{title}</figcaption>}
     </figure>

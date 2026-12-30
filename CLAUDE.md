@@ -61,9 +61,27 @@ The site should feel sophisticated, timeless, approachable, and intellectually c
 3. Identify files that will be modified.
 4. Wait for approval before substantial architectural changes.
 5. Implement only the requested scope.
-6. Run appropriate lint, type-check, and build validation.
+6. Run every check in Mandatory Validation.
 7. Summarize changes, risks, and validation results.
 8. Do not commit, push, merge, or deploy without explicit approval.
+
+## Mandatory Validation
+
+Every milestone must pass all of these checks before it is committed, and again before it is merged:
+
+1. `npm run lint`
+2. `npm test`
+3. `npm run build`
+4. `npx tsc --noEmit` (after the build, which generates the route types it needs)
+5. `npm audit`
+
+- A check passes only if its command exits with code 0.
+- A failed or skipped check means the milestone must not be approved for merge.
+- Fix the cause of a failure. Do not disable, weaken or bypass a check to make it pass.
+- If the code changes after validation, run all the checks again.
+- Report the result of every check, including failures, in the completion report.
+
+GitHub Actions runs the same checks on every pull request to `main` and every push to `main` (`.github/workflows/validate.yml`). It does not replace running them locally before a commit. Do not merge while its `validate` check is failing or still running. Keep the workflow and this list in step.
 
 ## Human Accountability
 

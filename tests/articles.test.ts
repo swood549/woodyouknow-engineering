@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { nativeSizeLimit } from "@/components/articles/image-size";
 import { compileArticle } from "@/lib/articles/compile";
 import { readImageSize } from "@/lib/articles/images";
 import { loadArticles } from "@/lib/articles/load";
@@ -46,6 +47,7 @@ test("accepts valid metadata and fills in defaults", () => {
   assert.equal(result.metadata.featured, false);
   assert.deepEqual(result.metadata.tags, []);
   assert.equal(result.metadata.image, null);
+  assert.equal(result.metadata.originalUrl, null);
 });
 
 test("requires each required field", () => {
@@ -84,6 +86,16 @@ test("validates the remaining fields", () => {
   assertOneError({ image: "/images/a.webp" }, /^imageAlt: required/);
   assertOneError({ imageAlt: "Text" }, /image is missing/);
   assertOneError({ autor: "typo" }, /^autor: unknown field/);
+});
+
+test("accepts only a full web address as the original URL", () => {
+  const originalUrl = "https://example.com/post/original";
+  const result = validateMetadata({ ...valid, originalUrl }, TODAY);
+  assert.ok("metadata" in result);
+  assert.equal(result.metadata.originalUrl, originalUrl);
+  for (const value of ["example.com/post", "/post", "javascript:alert(1)", "https://", 2020]) {
+    assertOneError({ originalUrl: value }, /^originalUrl: .* is not a full web address/);
+  }
 });
 
 test("reports problems in every file at once, with file names", () => {
@@ -130,6 +142,14 @@ test("reads image sizes and explains image problems", () => {
   assert.throws(() => readImageSize("/images/../../secret.png"), /not supported/);
 });
 
+test("never enlarges an image beyond its own width", () => {
+  assert.deepEqual(nativeSizeLimit(167), {
+    sizes: "(min-width: 50rem) 167px, 92vw",
+    style: { maxWidth: 167 },
+  });
+  assert.equal(nativeSizeLimit(1086).sizes, "(min-width: 50rem) 720px, 92vw");
+});
+
 test("keeps a metadata-like divider inside the body", () => {
   const source = parseSource("---\ntitle: A\n---\n\nOne\n\n---\n\nTwo\n");
   assert.ok("body" in source);
@@ -149,4 +169,22 @@ test("compiles every element and reports content errors by line", async () => {
   await assert.rejects(compile("Text\n\n# Title"), /typography\.mdx:12:1\n.*Start headings/);
   await assert.rejects(compile("![](/images/scott-wood.webp)"), /:10:1\n.*alternative text/);
   await assert.rejects(compile("Text <Unclosed>"), /typography\.mdx:10:/);
+});
+
+test("loads only a first image near the top immediately", async () => {
+  const typography = fixtures.find(({ slug }) => slug === "test-typography")!;
+  const image = "![Test](/images/scott-wood.webp)";
+  const words = (count: number) => Array(count).fill("word").join(" ");
+  const loading = async (body: string, cover: typeof typography.image = null) => {
+    const article = { ...typography, image: cover, body };
+    const html = renderToStaticMarkup(createElement(await compileArticle(article)));
+    return (html.match(/<img[^>]*>/g) ?? []).map((tag) =>
+      /loading="eager"/.test(tag) && /fetchPriority="high"/i.test(tag) ? "now" : "lazy",
+    );
+  };
+
+  assert.deepEqual(await loading(`${words(99)}\n\n${image}\n\n${image}`), ["now", "lazy"]);
+  assert.deepEqual(await loading(`${words(100)}\n\n${image}`), ["lazy"]);
+  assert.deepEqual(await loading(`- ${words(60)}\n- **${words(60)}**\n\n${image}`), ["lazy"]);
+  assert.deepEqual(await loading(image, typography.image), ["lazy"]);
 });
