@@ -20,14 +20,16 @@ Open <http://localhost:3000>.
 ## Checks
 
 ```bash
-npm test
 npm run lint
-npx tsc --noEmit
+npm test
 npm run build
+npx tsc --noEmit
 npm audit
 ```
 
-On a fresh clone, run the build before the type-check. The build generates the route types that `tsc` needs.
+Every check must pass before a commit or merge. Run the build before the type-check, because the build generates the route types that `tsc` needs.
+
+GitHub Actions runs the same checks on pull requests to `main` and pushes to `main`. The workflow is `.github/workflows/validate.yml`. It only validates; Vercel deploys the site.
 
 ## Writing articles
 
@@ -70,16 +72,23 @@ Articles are MDX files in `content/articles/`. Git is the only content store.
 | `featured` | No | `true` or `false`. Stored for later use; nothing displays it yet. |
 | `tags` | No | A list, such as `[hiring, culture]`. Stored for later use. |
 | `image`, `imageAlt` | No | Set both or neither |
+| `originalUrl` | Historical only | Where the article first appeared, starting with `https://` |
 
 Reading time is calculated automatically. Invalid metadata in any file, including a draft, stops the build.
 
 ### Content
 
 - Standard Markdown plus tables. The title is the page's main heading, so start at `##`.
-- Put PNG, JPEG or WebP images in `public/images/articles/`. Alternative text is required, and the optional title becomes a caption: `![Description](/images/articles/name.webp "Caption")`
+- Put PNG, JPEG or WebP images in `public/images/articles/`. Alternative text is required, and the optional title becomes a caption: `![Description](/images/articles/name.webp "Caption")`. Small images keep their own size. An image near the start of an article loads immediately, and the rest load as the reader scrolls.
 - MDX treats `<` and `{` as code. Write `\<` or `\{` for the plain characters.
 
 **MDX is executable code** that runs during the build. Review contributed articles as you would review code, and never compile MDX from outside this repository.
+
+### Historical articles
+
+Setting `originalUrl` marks an article as historical. Its page links to the original, and shows the description only in listings and search results, so that readers see the original text alone. Use the original date as `publicationDate`.
+
+Preserve the author's ideas, wording and technical recommendations. Record every difference from the original in `docs/editorial-changes.md`.
 
 ### Test articles
 

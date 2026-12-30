@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleBody } from "@/components/articles/ArticleBody";
 import { ArticleDate, ArticleMeta } from "@/components/articles/ArticleMeta";
+import { nativeSizeLimit } from "@/components/articles/image-size";
 import { Container } from "@/components/layout/Container";
 import { getArticle, getArticles } from "@/lib/articles";
 import { getTopic, topicHref } from "@/lib/topics";
@@ -57,7 +58,10 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             </Link>
           </p>
           <h1 className="mt-4 text-headline">{article.title}</h1>
-          <p className="mt-5 text-lede">{article.description}</p>
+          {/* A historical article shows only its original text. */}
+          {!article.originalUrl && (
+            <p className="mt-5 text-lede">{article.description}</p>
+          )}
           <p className="mt-6 text-sm">
             <span className="font-medium">By {article.author}</span>
             {" · "}
@@ -68,6 +72,12 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               Updated <ArticleDate date={article.updatedDate} />
             </p>
           )}
+          {article.originalUrl && (
+            <p className="mt-1 text-sm">
+              Originally published on the{" "}
+              <a href={article.originalUrl}>Wood You Know Engineering blog</a>
+            </p>
+          )}
         </header>
 
         {article.image && article.imageSize && (
@@ -76,7 +86,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             alt={article.image.alt}
             width={article.imageSize.width}
             height={article.imageSize.height}
-            sizes="(min-width: 50rem) 45rem, 92vw"
+            {...nativeSizeLimit(article.imageSize.width)}
             loading="eager"
             fetchPriority="high"
             className="mt-10 h-auto w-full"
