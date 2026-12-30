@@ -144,7 +144,11 @@ In every article, blank spacer lines and empty headings were removed, bold secti
 
 ### Left as published
 
-- The worked example and its figures.
+- The worked example and its figures. The note below was added after it.
+
+### Editor's note added
+
+- After the paragraph with the worked example: "Editor's note: In the example above, a selling price of $5,000 and a cost of $3,040 represent approximately a 65% markup on cost, or a 39.2% profit margin." The original says "a goal to make 65%" without saying whether that means markup or margin.
 
 ## How to Start a Life Cycle
 
