@@ -2,7 +2,12 @@ import "server-only";
 import { cache } from "react";
 import type { TopicId } from "@/lib/topics";
 import { loadArticles } from "./load";
-import { selectCategory, selectPublished, sortNewestFirst } from "./selection";
+import {
+  selectCategory,
+  selectFeatured,
+  selectPublished,
+  sortNewestFirst,
+} from "./selection";
 
 export type { Article } from "./types";
 
@@ -26,6 +31,11 @@ const getAllArticles = cache(() => {
 export function getArticles(category?: TopicId) {
   const articles = getAllArticles();
   return category ? selectCategory(articles, category) : articles;
+}
+
+/** Articles for Featured Perspectives, in order. Never includes drafts. */
+export function getFeaturedArticles() {
+  return selectFeatured(getAllArticles());
 }
 
 export function getArticle(slug: string) {

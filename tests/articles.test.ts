@@ -10,7 +10,6 @@ import { parseSource, validateMetadata } from "@/lib/articles/metadata";
 import { readingMinutes } from "@/lib/articles/reading-time";
 import {
   selectCategory,
-  selectFeatured,
   selectPublished,
   sortNewestFirst,
 } from "@/lib/articles/selection";
@@ -44,7 +43,7 @@ const slugs = (articles: readonly { slug: string }[]) =>
 test("accepts valid metadata and fills in defaults", () => {
   const result = validateMetadata(valid, TODAY);
   assert.ok("metadata" in result);
-  assert.equal(result.metadata.featured, false);
+  assert.equal(result.metadata.featured, null);
   assert.deepEqual(result.metadata.tags, []);
   assert.equal(result.metadata.image, null);
   assert.equal(result.metadata.originalUrl, null);
@@ -81,7 +80,10 @@ test("validates dates against status", () => {
 
 test("validates the remaining fields", () => {
   assertOneError({ status: "live" }, /Use draft or published/);
-  assertOneError({ featured: "yes" }, /must be true or false/);
+  assert.deepEqual([1, 2, 3].flatMap((featured) => errorsFor({ featured })), []);
+  for (const featured of [0, 4, 1.5, "1", true]) {
+    assertOneError({ featured }, /^featured: .* is not a homepage position/);
+  }
   assertOneError({ tags: "hiring" }, /must be a list/);
   assertOneError({ image: "/images/a.webp" }, /^imageAlt: required/);
   assertOneError({ imageAlt: "Text" }, /image is missing/);
@@ -109,6 +111,7 @@ test("reports problems in every file at once, with file names", () => {
         message,
         /duplicate-b\.mdx\n {2}- slug: "test-duplicate" is already used by tests\/fixtures\/invalid\/duplicate-a\.mdx/,
       );
+      assert.match(message, /featured: position 1 is already used by .*duplicate-a\.mdx/);
       return true;
     },
   );
@@ -118,11 +121,10 @@ test("treats a missing directory as having no articles", () => {
   assert.deepEqual(loadArticles(["tests/does-not-exist"]), []);
 });
 
-test("sorts, filters and selects featured articles", () => {
+test("sorts and filters articles", () => {
   const published = sortNewestFirst(selectPublished(fixtures));
   assert.deepEqual(slugs(published), ["test-newest", "test-typography", "test-older"]);
   assert.deepEqual(slugs(selectCategory(published, "leadership")), ["test-newest", "test-older"]);
-  assert.deepEqual(slugs(selectFeatured(published)), ["test-typography"]);
   assert.equal(sortNewestFirst(fixtures)[0].slug, "test-draft");
 });
 
